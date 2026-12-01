@@ -17,10 +17,15 @@ Use this file to return a boat to the baseline configuration, for example at the
 
 It was derived from the Murre snapshot with all calibration and read-only values removed: compass offsets and scales, accelerometer and gyro offsets, barometer ground pressure, and statistics counters. Loading it therefore changes only the configuration settings (controller gains, rate limits, failsafes, navigation settings) and leaves the boat's sensor calibration in place.
 
-Two things it still sets that can be boat-specific:
+Two groups of settings look like calibration but are deliberate parts of the baseline:
 
-- **RC channel endpoints** (`RCn_MIN`, `RCn_MAX`, `RCn_TRIM`). If a boat's transmitter was calibrated separately, re-run the radio calibration after loading.
-- **Compass selection** (`COMPASS_USE`, `COMPASS_USE2`, `COMPASS_EXTERN*`). Puffin and Gannet use different compass settings from the baseline (see their snapshots). Check these after loading, or re-apply the boat's values.
+- **RC channel endpoints** (`RCn_MIN`, `RCn_MAX`, `RCn_TRIM`). These set the command range and so limit the minimum and maximum throttle and steering commands. They are the same on every boat; do not re-run the radio calibration after loading, or the limits are lost.
+- **Compass selection** (`COMPASS_USE`, `COMPASS_USE2`, `COMPASS_USE3`, `COMPASS_EXTERNAL`). Every boat should use only the external Here3 (or Here3+) compass, which is compass 1 (a DroneCAN device). The baseline enables compass 1 and disables the others.
+
+The goal is for every boat to share this one configuration. As of the snapshots in this repo, two boats lag behind it:
+
+- **Puffin** uses only compass 2, the Cube's internal magnetometer, and not the Here3. Loading the baseline switches it to the Here3; recalibrate the compass afterward.
+- **Gannet** already uses the Here3, but its second compass is a different device and it sets `COMPASS_EXTERN3=1` (no compass is installed in slot 3, so this has no effect).
 
 ### Loading it in Mission Planner
 
